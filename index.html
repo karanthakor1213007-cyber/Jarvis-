@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. - Holographic HUD</title>
+<title>J.A.R.V.I.S. - Holographic Navigation HUD</title>
 <style>
   @import url('https://googleapis.com');
 
@@ -27,7 +27,6 @@
     padding: 15px;
   }
 
-  /* Top HUD Bar */
   .hud-header {
     width: 100%;
     display: flex;
@@ -129,6 +128,12 @@
     transform: scale(1.05);
   }
 
+  .awake-mode .core {
+    border-color: #00ff88;
+    color: #00ff88;
+    box-shadow: 0 0 45px #00ff88, inset 0 0 30px #00ff88;
+  }
+
   .speaking .core {
     border-color: #ffaa00;
     color: #ffaa00;
@@ -152,7 +157,6 @@
     100% { transform: scale(1.1); }
   }
 
-  /* Terminal & Status Box */
   .terminal {
     width: 100%;
     max-width: 420px;
@@ -189,20 +193,18 @@
     line-height: 1.4;
   }
 
-  /* ==========================================
-     JARVIS HOLOGRAPHIC POP-UP WINDOW
-     ========================================== */
+  /* JARVIS HOLOGRAPHIC POP-UP WINDOW */
   #jarvis-popup {
     display: none;
     position: fixed;
     top: 8%;
-    left: 5%;
-    width: 90%;
-    height: 75%;
-    background: rgba(2, 16, 28, 0.96);
+    left: 4%;
+    width: 92%;
+    height: 74%;
+    background: rgba(2, 16, 28, 0.97);
     border: 2px solid #00f3ff;
     border-radius: 12px;
-    box-shadow: 0 0 35px rgba(0, 243, 255, 0.5), inset 0 0 15px rgba(0, 243, 255, 0.2);
+    box-shadow: 0 0 40px rgba(0, 243, 255, 0.6), inset 0 0 20px rgba(0, 243, 255, 0.3);
     z-index: 999;
     flex-direction: column;
     overflow: hidden;
@@ -218,15 +220,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(0, 243, 255, 0.15);
-    padding: 8px 14px;
+    background: rgba(0, 243, 255, 0.18);
+    padding: 8px 12px;
     border-bottom: 1px solid #00f3ff;
     font-family: 'Share Tech Mono', monospace;
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .close-popup-btn {
-    background: rgba(255, 50, 50, 0.25);
+    background: rgba(255, 50, 50, 0.3);
     border: 1px solid #ff4444;
     color: #ff6666;
     padding: 3px 10px;
@@ -236,14 +238,40 @@
     cursor: pointer;
   }
 
+  /* Holographic Cyan Map Filter */
+  .holo-map-effect {
+    filter: invert(90%) hue-rotate(180deg) saturate(250%) contrast(110%);
+  }
+
   #popup-frame {
     width: 100%;
     height: 100%;
     border: none;
-    background: #fff;
+    background: #02101c;
   }
 
-  /* Custom In-App WhatsApp Pop-up Interface */
+  #map-footer-bar {
+    display: none;
+    background: rgba(0, 20, 35, 0.95);
+    border-top: 1px solid #00f3ff;
+    padding: 8px;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .nav-action-btn {
+    background: #00f3ff;
+    color: #01060d;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 12px #00f3ff;
+  }
+
   #whatsapp-popup-box {
     display: none;
     flex-direction: column;
@@ -265,36 +293,22 @@
     font-size: 15px;
     outline: none;
   }
-
-  .wa-launch-btn {
-    background: #00f3ff;
-    color: #01060d;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 0 15px #00f3ff;
-  }
 </style>
 </head>
 <body>
 
-  <!-- Top Header -->
   <div style="width: 100%; text-align: center;">
     <div class="hud-header">
-      <span>SYS: HOLO-HUD</span>
+      <span>SYS: HOLO-GPS</span>
       <span id="clock">00:00:00</span>
       <span>MIC: <span id="mic-state">BOOTING</span></span>
     </div>
     <div class="controls-bar">
       <button class="hud-btn" id="lang-toggle" onclick="toggleLanguage()">ભાષા: ગુજરાતી (GU)</button>
-      <button class="hud-btn" onclick="testJarvisVoice()">🔊 TEST VOICE</button>
+      <button class="hud-btn" onclick="showMyHologramLocation()">📍 MY LOCATION</button>
     </div>
   </div>
 
-  <!-- Arc Reactor -->
   <div class="reactor-container" id="reactor" onclick="manualRestart()">
     <div class="ring ring-1"></div>
     <div class="ring ring-2"></div>
@@ -306,26 +320,31 @@
   <!-- Holographic Pop-up Window -->
   <div id="jarvis-popup">
     <div class="popup-header">
-      <span id="popup-title">JARVIS MODULE // ACTIVE</span>
+      <span id="popup-title">JARVIS HOLOGRAM // ACTIVE</span>
       <button class="close-popup-btn" onclick="closePopup()">✕ CLOSE</button>
     </div>
-    <iframe id="popup-frame" src=""></iframe>
+    <iframe id="popup-frame" src="" allow="geolocation; autoplay; encrypted-media" allowfullscreen></iframe>
     
-    <!-- Special WhatsApp Interface inside Pop-up -->
+    <!-- Map Navigation Action Bar -->
+    <div id="map-footer-bar">
+      <span id="map-coords-text" style="font-family: 'Share Tech Mono', monospace; font-size: 11px;">GPS LOCKED</span>
+      <button class="nav-action-btn" id="open-gmaps-nav-btn">🧭 START NAVIGATION</button>
+    </div>
+
+    <!-- Special WhatsApp Interface -->
     <div id="whatsapp-popup-box">
       <div style="color: #00ff88; font-size: 16px;">WHATSAPP TRANSMISSION MODULE</div>
       <input type="text" id="wa-msg-input" class="wa-input" placeholder="તમારો મેસેજ અહીં ટાઈપ થઈ રહ્યો છે...">
-      <button class="wa-launch-btn" onclick="launchWhatsAppNow()">SEND IN WHATSAPP ➤</button>
+      <button class="nav-action-btn" onclick="launchWhatsAppNow()">SEND IN WHATSAPP ➤</button>
       <div style="font-size: 11px; color: rgba(0,243,255,0.6);">બોલો: "વિન્ડો બંધ કર" અથવા "Close window"</div>
     </div>
   </div>
 
-  <!-- Bottom Terminal -->
   <div class="terminal">
     <div id="status-text">સિસ્ટમ ઓટોમેટિક ચાલુ થઈ રહી છે...</div>
     <div id="transcript">Awaiting voice command...</div>
     <div class="commands-hint">
-      બોલો: "Open WhatsApp" • "Open YouTube" • "Open Google" • "વિન્ડો બંધ કર" • "વસંતને કોલ કર"
+      બોલો: "Jarvis" • "મારું લોકેશન" • "[ગામ/શહેર] નો રસ્તો બતાવ" • "વિન્ડો બંધ કર" • "વસંતને કોલ કર"
     </div>
   </div>
 
@@ -336,14 +355,15 @@
   const reactor = document.getElementById('reactor');
   const langToggleBtn = document.getElementById('lang-toggle');
 
-  // Pop-up Elements
   const popupWindow = document.getElementById('jarvis-popup');
   const popupTitle = document.getElementById('popup-title');
   const popupFrame = document.getElementById('popup-frame');
+  const mapFooterBar = document.getElementById('map-footer-bar');
+  const mapCoordsText = document.getElementById('map-coords-text');
+  const openGmapsNavBtn = document.getElementById('open-gmaps-nav-btn');
   const waPopupBox = document.getElementById('whatsapp-popup-box');
   const waMsgInput = document.getElementById('wa-msg-input');
 
-  // Contacts List
   const contacts = {
     "વસંત": "9876543210",
     "vasant": "9876543210",
@@ -356,8 +376,8 @@
   let currentLang = 'gu-IN';
   let voices = [];
   let isActive = true;
+  let isAwakeForNextCommand = false; // Tracks when user says "Jarvis" -> "Yes sir"
 
-  // Force Load Voices Properly
   function loadVoices() {
     voices = window.speechSynthesis.getVoices();
   }
@@ -366,12 +386,10 @@
   }
   loadVoices();
 
-  // Live Clock
   setInterval(() => {
     document.getElementById('clock').innerText = new Date().toLocaleTimeString();
   }, 1000);
 
-  // Speech Recognition
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition;
 
@@ -385,11 +403,15 @@
       micState.innerText = "LISTENING";
       micState.style.color = "#00ff88";
       reactor.classList.add('listening');
-      statusText.innerText = currentLang === 'gu-IN' ? "સાંભળી રહ્યો છું... બોલો સર" : "Listening... Speak sir";
+      if (isAwakeForNextCommand) {
+        statusText.innerText = "YES SIR... તમારો આદેશ બોલો";
+      } else {
+        statusText.innerText = currentLang === 'gu-IN' ? "સાંભળી રહ્યો છું... બોલો સર" : "Listening... Speak sir";
+      }
     };
 
     recognition.onresult = (event) => {
-      const command = event.results[0][0].transcript.toLowerCase();
+      const command = event.results[0][0].transcript.toLowerCase().trim();
       transcriptText.innerText = `તમે બોલ્યા: "${command}"`;
       processCommand(command);
     };
@@ -409,7 +431,7 @@
       if (isActive) {
         setTimeout(() => {
           try { recognition.start(); } catch(e) {}
-        }, 500);
+        }, 400);
       }
     };
   }
@@ -419,7 +441,7 @@
     setTimeout(() => {
       try {
         recognition.start();
-        speak("At your service, sir. Holographic interface online.", "en");
+        speak("At your service, sir. Holographic GPS and navigation online.", "en");
       } catch (e) {
         statusText.innerText = "ઓટો-મોડ શરૂ કરવા સ્ક્રીન પર એકવાર ટચ કરો";
       }
@@ -454,15 +476,6 @@
     reactor.classList.remove('listening');
   }
 
-  // Test Movie Voice Button
-  function testJarvisVoice() {
-    loadVoices();
-    speak("Allow me to introduce myself. I am Jarvis, a virtual artificial intelligence, and I am here to assist you with a variety of tasks, sir.", "en");
-  }
-
-  // ==========================================
-  // IRON MAN MOVIE JARVIS VOICE ENGINE
-  // ==========================================
   function speak(text, mode = "en") {
     window.speechSynthesis.cancel();
     if (voices.length === 0) loadVoices();
@@ -476,19 +489,16 @@
       utterance.pitch = 0.80;
       utterance.rate = 0.95;
     } else {
-      // Strictly find British / Male voice for authentic movie JARVIS sound
       let jarvisVoice = voices.find(v => v.name.includes('Google UK English Male')) ||
                         voices.find(v => v.name.includes('Daniel')) ||
                         voices.find(v => v.name.includes('Arthur')) ||
                         voices.find(v => v.lang === 'en-GB' && !v.name.toLowerCase().includes('female')) ||
                         voices.find(v => v.name.toLowerCase().includes('male'));
 
-      if (jarvisVoice) {
-        utterance.voice = jarvisVoice;
-      }
+      if (jarvisVoice) utterance.voice = jarvisVoice;
       utterance.lang = 'en-GB';
-      utterance.pitch = 0.72; // Deep, rich cinematic baritone
-      utterance.rate = 0.94;  // Calm, intelligent British cadence
+      utterance.pitch = 0.72;
+      utterance.rate = 0.94;
     }
 
     utterance.onstart = () => { reactor.classList.add('speaking'); };
@@ -498,11 +508,76 @@
   }
 
   // ==========================================
-  // POP-UP WINDOW OPEN & CLOSE FUNCTIONS
+  // 1. LIVE GPS LOCATION IN HOLOGRAM POP-UP
   // ==========================================
+  function showMyHologramLocation() {
+    statusText.innerText = "સેટેલાઈટ દ્વારા તમારું લોકેશન શોધી રહ્યો છું...";
+    speak("Scanning satellite telemetry for your current location, sir.", "en");
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          
+          popupTitle.innerText = "HOLO-GPS // LIVE LOCATION";
+          waPopupBox.style.display = "none";
+          popupFrame.style.display = "block";
+          popupFrame.classList.add('holo-map-effect');
+          
+          // Google Maps Embed centered on Live Coordinates
+          popupFrame.src = `https://google.com{lat},${lon}&z=16&output=embed`;
+          
+          mapCoordsText.innerText = `LAT: ${lat.toFixed(4)} | LON: ${lon.toFixed(4)}`;
+          mapFooterBar.style.display = "flex";
+          openGmapsNavBtn.onclick = () => {
+            window.open(`https://google.com{lat},${lon}`, '_blank');
+          };
+
+          popupWindow.style.display = "flex";
+          statusText.innerText = "તમારું લાઈવ લોકેશન હોલોગ્રામમાં આવી ગયું છે સર";
+          speak("Your current location is now displayed on the holographic grid, sir.", "en");
+        },
+        (error) => {
+          statusText.innerText = "કૃપા કરીને ફોનનું GPS (Location) અને Chrome પરમિશન ચાલુ કરો";
+          speak("Unable to access GPS telemetry. Please enable location permissions, sir.", "en");
+        },
+        { enableHighAccuracy: true }
+      );
+    } else {
+      speak("GPS hardware is not supported on this browser, sir.", "en");
+    }
+  }
+
+  // ==========================================
+  // 2. DIRECTION TO ANY VILLAGE / CITY IN HOLOGRAM
+  // ==========================================
+  function showDirectionHologram(placeName) {
+    popupTitle.innerText = "NAVIGATION // " + placeName.toUpperCase();
+    waPopupBox.style.display = "none";
+    popupFrame.style.display = "block";
+    popupFrame.classList.add('holo-map-effect');
+
+    // Shows Holographic Map of the Village/City inside Pop-up
+    popupFrame.src = `https://google.com{encodeURIComponent(placeName)}&t=m&z=13&output=embed`;
+
+    mapCoordsText.innerText = `TARGET: ${placeName.toUpperCase()}`;
+    mapFooterBar.style.display = "flex";
+    openGmapsNavBtn.onclick = () => {
+      // Launches turn-by-turn navigation from current location to the village/city
+      window.open(`https://google.com{encodeURIComponent(placeName)}`, '_blank');
+    };
+
+    popupWindow.style.display = "flex";
+    statusText.innerText = `${placeName} નો નકશો અને દિશા નિર્દેશ તૈયાર છે સર`;
+    speak(`Plotting holographic route and direction to ${placeName}, sir.`, "en");
+  }
+
   function openWebPopup(title, url) {
     popupTitle.innerText = "JARVIS HUD // " + title.toUpperCase();
     waPopupBox.style.display = "none";
+    mapFooterBar.style.display = "none";
+    popupFrame.classList.remove('holo-map-effect');
     popupFrame.style.display = "block";
     popupFrame.src = url;
     popupWindow.style.display = "flex";
@@ -511,6 +586,7 @@
   function openWhatsAppPopup(prefillMsg = "") {
     popupTitle.innerText = "JARVIS HUD // WHATSAPP";
     popupFrame.style.display = "none";
+    mapFooterBar.style.display = "none";
     waPopupBox.style.display = "flex";
     waMsgInput.value = prefillMsg;
     popupWindow.style.display = "flex";
@@ -524,52 +600,94 @@
   function closePopup() {
     popupWindow.style.display = "none";
     popupFrame.src = "";
+    mapFooterBar.style.display = "none";
     statusText.innerText = "પોપ-અપ વિન્ડો બંધ કરી દેવામાં આવી છે સર";
   }
 
   // ==========================================
-  // COMMAND PROCESSOR
+  // 3. SMART WAKE-WORD ("JARVIS" -> "YES SIR") & COMMANDS
   // ==========================================
-  function processCommand(cmd) {
-    // 0. CLOSE POP-UP WINDOW
-    if (cmd.includes('close') || cmd.includes('બંધ') || cmd.includes('હટાવ') || cmd.includes('exit')) {
-      closePopup();
-      speak("Closing the window, sir.", "en");
+  function processCommand(rawCmd) {
+    // Check if user ONLY said "Jarvis" or "જાર્વિસ"
+    if (rawCmd === 'jarvis' || rawCmd === 'જાર્વિસ' || rawCmd === 'hey jarvis' || rawCmd === 'હે જાર્વિસ' || rawCmd === 'hello jarvis') {
+      isAwakeForNextCommand = true;
+      reactor.classList.add('awake-mode');
+      statusText.innerText = "YES SIR... હું તમારો આગળનો આદેશ સાંભળી રહ્યો છું";
+      speak("Yes sir?", "en");
       return;
     }
 
-    // 1. OPEN WHATSAPP IN POP-UP WINDOW
+    // Remove wake word prefix if user spoke together like "Jarvis મારું લોકેશન બતાવ"
+    let cmd = rawCmd.replace(/^hey jarvis\s*/i, '')
+                    .replace(/^hello jarvis\s*/i, '')
+                    .replace(/^jarvis\s*/i, '')
+                    .replace(/^જાર્વિસ\s*/i, '')
+                    .trim();
+
+    // Reset awake ring glow after executing command
+    isAwakeForNextCommand = false;
+    reactor.classList.remove('awake-mode');
+
+    // A. CLOSE POP-UP WINDOW
+    if (cmd.includes('close') || cmd.includes('બંધ') || cmd.includes('હટાવ') || cmd.includes('exit')) {
+      closePopup();
+      speak("Closing the holographic window, sir.", "en");
+      return;
+    }
+
+    // B. MY CURRENT LOCATION ("મારું લોકેશન", "my location", "હું ક્યાં છું")
+    if (cmd.includes('મારું લોકેશન') || cmd.includes('મારુ લોકેશન') || cmd.includes('my location') || cmd.includes('current location') || cmd.includes('હું ક્યાં છું') || cmd.includes('લોકેશન બતાવ')) {
+      showMyHologramLocation();
+      return;
+    }
+
+    // C. DIRECTION / ROUTE TO ANY VILLAGE OR CITY
+    if (cmd.includes('રસ્તો') || cmd.includes('દિશા') || cmd.includes('direction') || cmd.includes('route') || cmd.includes('navigate') || cmd.includes('જવું છે') || cmd.includes('મેપ') || cmd.includes('map') || cmd.includes('લોકેશન')) {
+      let place = cmd.replace('નો રસ્તો બતાવો', '')
+                     .replace('નો રસ્તો બતાવ', '')
+                     .replace('નો રસ્તો', '')
+                     .replace('રસ્તો બતાવો', '')
+                     .replace('રસ્તો બતાવ', '')
+                     .replace('દિશા નિર્દેશ કર', '')
+                     .replace('દિશા નિર્દેશ', '')
+                     .replace('જવાનું છે', '')
+                     .replace('જવું છે', '')
+                     .replace('નો મેપ', '')
+                     .replace('નું લોકેશન', '')
+                     .replace('direction to', '')
+                     .replace('route to', '')
+                     .replace('navigate to', '')
+                     .replace('map of', '')
+                     .replace('show direction', '')
+                     .trim();
+
+      if (place.length > 1) {
+        showDirectionHologram(place);
+      } else {
+        showMyHologramLocation();
+      }
+      return;
+    }
+
+    // D. WHATSAPP IN POP-UP
     if (cmd.includes('whatsapp') || cmd.includes('વોટ્સએપ') || cmd.includes('મેસેજ') || cmd.includes('message')) {
-      let msg = cmd.replace('open whatsapp', '')
-                   .replace('વોટ્સએપ ખોલો', '')
-                   .replace('વોટ્સએપ મેસેજ', '')
-                   .replace('વોટ્સએપ', '')
-                   .replace('whatsapp', '')
-                   .replace('send message', '')
-                   .trim();
-      
+      let msg = cmd.replace('open whatsapp', '').replace('વોટ્સએપ ખોલો', '').replace('વોટ્સએપ મેસેજ', '').replace('વોટ્સએપ', '').replace('whatsapp', '').replace('send message', '').trim();
       openWhatsAppPopup(msg);
       speak("Opening WhatsApp module on your screen, sir.", "en");
       statusText.innerText = "WhatsApp પોપ-અપ વિન્ડો ખુલી ગઈ છે";
     }
-    // 2. OPEN YOUTUBE IN POP-UP WINDOW
+    // E. YOUTUBE
     else if (cmd.includes('યુટ્યુબ') || cmd.includes('youtube')) {
-      openWebPopup("YOUTUBE", "https://youtube.com");
-      speak("Opening YouTube in the holographic window, sir.", "en");
-      statusText.innerText = "YouTube પોપ-અપ વિન્ડો ચાલુ છે";
-    }
-    // 3. OPEN GOOGLE / SEARCH IN POP-UP WINDOW
-    else if (cmd.includes('ગુગલ') || cmd.includes('google') || cmd.includes('સર્ચ') || cmd.includes('search')) {
-      let query = cmd.replace('open google', '').replace('ગુગલ ખોલો', '').replace('સર્ચ કરો', '').replace('સર્ચ', '').replace('search', '').trim();
-      if (query && query !== 'google' && query !== 'ગુગલ') {
-        openWebPopup("SEARCH: " + query, `https://bing.com{encodeURIComponent(query)}`);
-        speak("Displaying search results for " + query + ", sir.", "en");
+      let videoQuery = cmd.replace('open youtube', '').replace('યુટ્યુબ ખોલો', '').replace('યુટ્યુબ પર', '').replace('youtube', '').replace('યુટ્યુબ', '').replace('play', '').replace('ચલાવો', '').trim();
+      if (videoQuery.length > 1) {
+        openWebPopup("YOUTUBE PLAYER", `https://youtube.com{encodeURIComponent(videoQuery)}&autoplay=1`);
+        speak("Playing " + videoQuery + " in the holographic window, sir.", "en");
       } else {
-        openWebPopup("WEB SEARCH", "https://bing.com");
-        speak("Opening search interface, sir.", "en");
+        speak("Launching YouTube application, sir.", "en");
+        setTimeout(() => { window.open('https://youtube.com', '_blank'); }, 800);
       }
     }
-    // 4. PHONE CALL
+    // F. PHONE CALL
     else if (cmd.includes('કોલ') || cmd.includes('ફોન') || cmd.includes('call')) {
       let called = false;
       for (let name in contacts) {
@@ -592,12 +710,7 @@
         }
       }
     }
-    // 5. CHECK EMAIL
-    else if (cmd.includes('email') || cmd.includes('ઈમેલ') || cmd.includes('gmail')) {
-      speak("Launching Gmail application, sir.", "en");
-      setTimeout(() => { window.open('https://google.com', '_blank'); }, 1000);
-    }
-    // 6. TIME & DATE
+    // G. TIME & DATE
     else if (cmd.includes('સમય') || cmd.includes('ટાઈમ') || cmd.includes('time')) {
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       speak("The time is " + time + ", sir.", "en");
@@ -608,8 +721,8 @@
       speak("Today is " + date + ", sir.", "en");
       statusText.innerText = "તારીખ: " + date;
     }
-    // 7. GREETINGS
-    else if (cmd.includes('કેમ છો') || cmd.includes('હેલો') || cmd.includes('hello') || cmd.includes('jarvis') || cmd.includes('જાર્વિસ')) {
+    // H. GREETINGS
+    else if (cmd.includes('કેમ છો') || cmd.includes('હેલો') || cmd.includes('hello')) {
       speak("At your service, sir. All systems are functioning within normal parameters.", "en");
     }
     else {
