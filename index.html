@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="gu">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,11 +39,24 @@
     padding-bottom: 8px;
   }
 
+  /* Language Switcher Button */
+  .lang-btn {
+    background: rgba(0, 243, 255, 0.15);
+    border: 1px solid #00f3ff;
+    color: #00f3ff;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
   /* Core Reactor Container */
   .reactor-container {
     position: relative;
-    width: 280px;
-    height: 280px;
+    width: 270px;
+    height: 270px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -57,8 +70,8 @@
   }
 
   .ring-1 {
-    width: 270px;
-    height: 270px;
+    width: 260px;
+    height: 260px;
     border-top: 3px solid #00f3ff;
     border-bottom: 3px solid #00f3ff;
     box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
@@ -66,31 +79,31 @@
   }
 
   .ring-2 {
-    width: 230px;
-    height: 230px;
+    width: 220px;
+    height: 220px;
     border-left: 4px dashed #0088ff;
     border-right: 4px dashed #0088ff;
     animation: spinLeft 7s linear infinite;
   }
 
   .ring-3 {
-    width: 190px;
-    height: 190px;
+    width: 180px;
+    height: 180px;
     border: 2px dotted #00f3ff;
     animation: spinRight 15s linear infinite;
   }
 
   .ring-4 {
-    width: 155px;
-    height: 155px;
+    width: 145px;
+    height: 145px;
     border-top: 3px solid #ffaa00;
     border-bottom: 3px solid #ffaa00;
     animation: spinLeft 4s linear infinite;
   }
 
   .core {
-    width: 120px;
-    height: 120px;
+    width: 115px;
+    height: 115px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(0,243,255,0.4) 0%, rgba(0,102,255,0.1) 70%);
     border: 2px solid #00f3ff;
@@ -99,7 +112,7 @@
     justify-content: center;
     align-items: center;
     font-weight: 900;
-    font-size: 18px;
+    font-size: 17px;
     letter-spacing: 3px;
     text-shadow: 0 0 10px #00f3ff;
     transition: all 0.3s ease;
@@ -142,7 +155,7 @@
     background: rgba(0, 20, 35, 0.75);
     border: 1px solid rgba(0, 243, 255, 0.4);
     border-radius: 10px;
-    padding: 15px;
+    padding: 14px;
     text-align: center;
     box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
   }
@@ -151,7 +164,7 @@
     font-size: 14px;
     font-weight: 700;
     color: #00f3ff;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   #transcript {
@@ -159,24 +172,28 @@
     font-size: 13px;
     color: #a0e9ff;
     min-height: 20px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .commands-hint {
     font-family: 'Share Tech Mono', monospace;
     font-size: 11px;
-    color: rgba(0, 243, 255, 0.6);
+    color: rgba(0, 243, 255, 0.75);
     border-top: 1px solid rgba(0, 243, 255, 0.2);
     padding-top: 8px;
+    line-height: 1.5;
   }
 </style>
 </head>
 <body>
 
-  <div class="hud-header">
-    <span>SYS: ONLINE</span>
-    <span id="clock">00:00:00</span>
-    <span>MIC: <span id="mic-state">STANDBY</span></span>
+  <div style="width: 100%; text-align: center;">
+    <div class="hud-header">
+      <span>SYS: ONLINE</span>
+      <span id="clock">00:00:00</span>
+      <span>MIC: <span id="mic-state">STANDBY</span></span>
+    </div>
+    <button class="lang-btn" id="lang-toggle" onclick="toggleLanguage()">ભાષા: ગુજરાતી (GU-IN)</button>
   </div>
 
   <div class="reactor-container" id="reactor" onclick="initJarvis()">
@@ -191,7 +208,7 @@
     <div id="status-text">સિસ્ટમ ચાલુ કરવા JARVIS પર ટચ કરો</div>
     <div id="transcript">Awaiting initialization...</div>
     <div class="commands-hint">
-      બોલો: "Jarvis" • "Time" • "Date" • "Open YouTube" • "Open Google" • "Search [કંઈપણ]"
+      બોલો: "વોટ્સએપ મેસેજ [તમારો મેસેજ]" • "ઈમેલ ચેક કરો" • "નવો ઈમેલ લખો" • "સમય શું થયો" • "તારીખ" • "યુટ્યુબ ખોલો" • "સર્ચ કરો [કંઈપણ]"
     </div>
   </div>
 
@@ -200,6 +217,17 @@
   const transcriptText = document.getElementById('transcript');
   const micState = document.getElementById('mic-state');
   const reactor = document.getElementById('reactor');
+  const langToggleBtn = document.getElementById('lang-toggle');
+
+  let currentLang = 'gu-IN'; // Default Gujarati listening
+  let voices = [];
+
+  // Load system voices for Movie Jarvis British Male effect
+  function loadVoices() {
+    voices = window.speechSynthesis.getVoices();
+  }
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
 
   // Live Digital Clock
   setInterval(() => {
@@ -207,121 +235,200 @@
     document.getElementById('clock').innerText = now.toLocaleTimeString();
   }, 1000);
 
+  // Speech Recognition Setup
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition;
-  let isSystemActive = false;
+  let isActive = false;
 
-  // Text to Speech (Jarvis Voice)
-  function speak(text) {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-IN';
-    utterance.rate = 1.0;
-    utterance.pitch = 0.9;
-
-    utterance.onstart = () => {
-      reactor.classList.add('speaking');
-      statusText.innerText = "JARVIS: " + text;
-    };
-
-    utterance.onend = () => {
-      reactor.classList.remove('speaking');
-      if (isSystemActive) {
-        statusText.innerText = "સાંભળી રહ્યો છું... 'Jarvis' બોલો";
-      }
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  // Initialize Continuous Speech Recognition
-  function initJarvis() {
-    if (isSystemActive) return;
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      statusText.innerText = "તમારું બ્રાઉઝર વોઈસ સપોર્ટ કરતું નથી!";
-      return;
-    }
-
+  if (SpeechRecognition) {
     recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
-    recognition.continuous = true;
+    recognition.continuous = false;
+    recognition.lang = currentLang;
     recognition.interimResults = false;
 
     recognition.onstart = () => {
-      isSystemActive = true;
-      reactor.classList.add('listening');
-      micState.innerText = "ACTIVE";
+      micState.innerText = "LISTENING";
       micState.style.color = "#00ff88";
-      statusText.innerText = "સાંભળી રહ્યો છું... 'Jarvis' બોલો";
+      reactor.classList.add('listening');
+      statusText.innerText = currentLang === 'gu-IN' ? "સાંભળી રહ્યો છું... ગુજરાતીમાં બોલો સર" : "Listening... Speak in English sir";
     };
 
     recognition.onresult = (event) => {
-      const last = event.results.length - 1;
-      const command = event.results[last][0].transcript.toLowerCase().trim();
+      const command = event.results[0][0].transcript.toLowerCase();
       transcriptText.innerText = `તમે બોલ્યા: "${command}"`;
       processCommand(command);
     };
 
     recognition.onerror = (event) => {
-      if (event.error === 'not-allowed') {
-        statusText.innerText = "માઈક પરમિશન બંધ છે! Chrome સેટિંગ્સમાં Allow કરો.";
-        micState.innerText = "BLOCKED";
-        micState.style.color = "#ff3333";
-        isSystemActive = false;
-      }
+      statusText.innerText = "અવાજ સ્પષ્ટ ન સંભળાયો. ફરી ટચ કરો.";
+      resetState();
     };
 
-    // Auto-restart listening without touching screen
     recognition.onend = () => {
-      if (isSystemActive) {
-        try {
-          recognition.start();
-        } catch (e) {}
+      reactor.classList.remove('listening');
+      if (isActive) {
+        setTimeout(() => {
+          try { recognition.start(); } catch(e) {}
+        }, 800);
+      } else {
+        resetState();
       }
     };
-
-    recognition.start();
-    speak("System online. Ready for your command, sir.");
+  } else {
+    statusText.innerText = "તમારું બ્રાઉઝર વોઈસ સપોર્ટ કરતું નથી.";
   }
 
-  // Command Processor
+  function toggleLanguage() {
+    if (currentLang === 'gu-IN') {
+      currentLang = 'en-IN';
+      langToggleBtn.innerText = "ભાષા: ENGLISH (EN-IN)";
+    } else {
+      currentLang = 'gu-IN';
+      langToggleBtn.innerText = "ભાષા: ગુજરાતી (GU-IN)";
+    }
+    if (recognition) {
+      recognition.lang = currentLang;
+      if (isActive) {
+        recognition.stop();
+      }
+    }
+  }
+
+  function resetState() {
+    micState.innerText = "STANDBY";
+    micState.style.color = "rgba(0, 243, 255, 0.7)";
+    reactor.classList.remove('listening');
+  }
+
+  function initJarvis() {
+    loadVoices();
+    if (!isActive) {
+      isActive = true;
+      speak("At your service, sir. All systems are online and ready.", "en");
+      try { recognition.start(); } catch(e) {}
+    } else {
+      isActive = false;
+      recognition.stop();
+      statusText.innerText = "સિસ્ટમ સ્ટેન્ડબાય મોડમાં છે";
+      resetState();
+    }
+  }
+
+  // Movie Jarvis Voice Engine (Deep British Male + Gujarati support)
+  function speak(text, mode = "en") {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    if (mode === "gu") {
+      // Speak in Gujarati
+      const guVoice = voices.find(v => v.lang.includes('gu')) || voices.find(v => v.lang.includes('hi'));
+      if (guVoice) utterance.voice = guVoice;
+      utterance.lang = 'gu-IN';
+      utterance.pitch = 0.85; // Deep male tone
+      utterance.rate = 0.95;
+    } else {
+      // Iron Man Movie JARVIS British Male Voice
+      const britishMale = voices.find(v => 
+        (v.lang.includes('en-GB') || v.name.includes('UK') || v.name.includes('British')) && 
+        (v.name.includes('Male') || v.name.includes('Daniel') || v.name.includes('Arthur') || v.name.includes('Google UK English Male'))
+      ) || voices.find(v => v.lang.includes('en-GB')) || voices.find(v => v.name.includes('Male'));
+
+      if (britishMale) {
+        utterance.voice = britishMale;
+      }
+      utterance.lang = 'en-GB';
+      utterance.pitch = 0.78; // Deep cinematic AI pitch
+      utterance.rate = 0.96;  // Calm, composed British pace
+    }
+
+    utterance.onstart = () => {
+      reactor.classList.add('speaking');
+    };
+    utterance.onend = () => {
+      reactor.classList.remove('speaking');
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
   function processCommand(cmd) {
-    // Wake Word Detection ("Jarvis")
-    if (cmd === "jarvis" || cmd === "hey jarvis" || cmd === "hello jarvis") {
-      speak("Yes sir");
-      return;
+    // 1. WhatsApp Message (Gujarati + English)
+    if (cmd.includes('whatsapp') || cmd.includes('વોટ્સએપ') || cmd.includes('મેસેજ') || cmd.includes('message')) {
+      let msg = cmd.replace('વોટ્સએપ મેસેજ મોકલો', '')
+                   .replace('વોટ્સએપ મેસેજ', '')
+                   .replace('વોટ્સએપ', '')
+                   .replace('મેસેજ મોકલો', '')
+                   .replace('મેસેજ', '')
+                   .replace('send whatsapp message', '')
+                   .replace('send whatsapp', '')
+                   .replace('whatsapp', '')
+                   .replace('send message', '')
+                   .trim();
+      
+      if (msg.length > 0) {
+        speak("તમારો વોટ્સએપ મેસેજ ટાઈપ કરી રહ્યો છું સર.", "gu");
+        statusText.innerText = `WhatsApp ટાઈપ: "${msg}"`;
+        setTimeout(() => {
+          window.open(`https://wa.me{encodeURIComponent(msg)}`, '_blank');
+        }, 1500);
+      } else {
+        speak("Opening WhatsApp now, sir.", "en");
+        window.open('https://wa.me', '_blank');
+      }
     }
-
-    // Remove wake word if spoken together like "Jarvis open YouTube"
-    let cleanCmd = cmd.replace("jarvis", "").trim();
-
-    if (cleanCmd.includes("time") || cleanCmd.includes("સમય")) {
+    // 2. Check Email (Gujarati + English)
+    else if (cmd.includes('email') || cmd.includes('ઈમેલ') || cmd.includes('ઇમેઇલ') || cmd.includes('gmail') || cmd.includes('જીમેલ')) {
+      if (cmd.includes('લખો') || cmd.includes('compose') || cmd.includes('write') || cmd.includes('નવો')) {
+        let bodyText = cmd.replace('નવો ઈમેલ લખો', '').replace('ઈમેલ લખો', '').replace('compose email', '').replace('write email', '').trim();
+        speak("તમારો નવો ઈમેલ તૈયાર કરી રહ્યો છું સર.", "gu");
+        statusText.innerText = "નવો ઈમેલ ખુલી રહ્યો છે...";
+        setTimeout(() => {
+          window.open(`mailto:?subject=Message%20from%20Jarvis&body=${encodeURIComponent(bodyText)}`, '_blank');
+        }, 1200);
+      } else {
+        speak("તમારું ઈમેલ ઈનબોક્સ ખોલી રહ્યો છું સર.", "gu");
+        statusText.innerText = "Gmail ઈનબોક્સ ખોલી રહ્યો છું...";
+        setTimeout(() => {
+          window.open('https://google.com', '_blank');
+        }, 1200);
+      }
+    }
+    // 3. Greetings (Gujarati + English)
+    else if (cmd.includes('કેમ છો') || cmd.includes('કેમ છે') || cmd.includes('હેલો') || cmd.includes('hello') || cmd.includes('jarvis') || cmd.includes('જાર્વિસ')) {
+      speak("હું એકદમ મજામાં છું સર. બોલો, હું તમારી શું મદદ કરી શકું?", "gu");
+    }
+    // 4. Time (Gujarati + English)
+    else if (cmd.includes('સમય') || cmd.includes('ટાઈમ') || cmd.includes('કેટલા વાગ્યા') || cmd.includes('time')) {
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      speak("Sir, the current time is " + time);
-    } 
-    else if (cleanCmd.includes("date") || cleanCmd.includes("તારીખ")) {
-      const date = new Date().toDateString();
-      speak("Today's date is " + date);
-    } 
-    else if (cleanCmd.includes("youtube")) {
-      speak("Opening YouTube, sir.");
-      window.open("https://youtube.com", "_blank");
-    } 
-    else if (cleanCmd.includes("google")) {
-      speak("Opening Google, sir.");
-      window.open("https://google.com", "_blank");
-    } 
-    else if (cleanCmd.startsWith("search ")) {
-      const query = cleanCmd.replace("search ", "");
-      speak("Searching for " + query);
-      window.open(`https://google.com{encodeURIComponent(query)}`, "_blank");
-    } 
-    else if (cleanCmd.includes("who are you")) {
-      speak("I am Jarvis, your personal artificial intelligence assistant.");
+      speak("અત્યારે સમય થયો છે " + time, "gu");
+      statusText.innerText = "સમય: " + time;
     }
-    else if (cmd.includes("jarvis")) {
-      speak("Yes sir, how can I help you?");
+    // 5. Date (Gujarati + English)
+    else if (cmd.includes('તારીખ') || cmd.includes('આજે કયો વાર') || cmd.includes('date')) {
+      const date = new Date().toLocaleDateString('gu-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      speak("આજની તારીખ છે " + date, "gu");
+      statusText.innerText = "તારીખ: " + date;
+    }
+    // 6. Open YouTube (Gujarati + English)
+    else if (cmd.includes('યુટ્યુબ') || cmd.includes('youtube')) {
+      speak("Opening YouTube, sir.", "en");
+      window.open('https://youtube.com', '_blank');
+    }
+    // 7. Open Google (Gujarati + English)
+    else if (cmd.includes('ગુગલ') || cmd.includes('google')) {
+      speak("Opening Google, sir.", "en");
+      window.open('https://google.com', '_blank');
+    }
+    // 8. Search anything (Gujarati + English)
+    else if (cmd.includes('સર્ચ') || cmd.includes('શોધો') || cmd.includes('search')) {
+      const query = cmd.replace('સર્ચ કરો', '').replace('સર્ચ', '').replace('શોધો', '').replace('search', '').trim();
+      if (query) {
+        speak(query + " વિશે ગૂગલ પર શોધી રહ્યો છું સર.", "gu");
+        window.open(`https://google.com{encodeURIComponent(query)}`, '_blank');
+      }
+    }
+    else {
+      speak("માફ કરશો સર, હું તમારી વાત સમજી શક્યો નહીં. કૃપા કરીને ફરીથી બોલો.", "gu");
     }
   }
 </script>
