@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. - Advanced AI Interface</title>
+<title>J.A.R.V.I.S. - Holographic HUD</title>
 <style>
   @import url('https://googleapis.com');
 
@@ -24,7 +24,7 @@
     justify-content: space-between;
     align-items: center;
     overflow: hidden;
-    padding: 20px;
+    padding: 15px;
   }
 
   /* Top HUD Bar */
@@ -39,8 +39,14 @@
     padding-bottom: 8px;
   }
 
-  /* Language Switcher Button */
-  .lang-btn {
+  .controls-bar {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .hud-btn {
     background: rgba(0, 243, 255, 0.15);
     border: 1px solid #00f3ff;
     color: #00f3ff;
@@ -49,14 +55,13 @@
     font-family: 'Share Tech Mono', monospace;
     font-size: 11px;
     cursor: pointer;
-    margin-top: 8px;
   }
 
   /* Core Reactor Container */
   .reactor-container {
     position: relative;
-    width: 270px;
-    height: 270px;
+    width: 250px;
+    height: 250px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -70,8 +75,8 @@
   }
 
   .ring-1 {
-    width: 260px;
-    height: 260px;
+    width: 240px;
+    height: 240px;
     border-top: 3px solid #00f3ff;
     border-bottom: 3px solid #00f3ff;
     box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
@@ -79,31 +84,31 @@
   }
 
   .ring-2 {
-    width: 220px;
-    height: 220px;
+    width: 205px;
+    height: 205px;
     border-left: 4px dashed #0088ff;
     border-right: 4px dashed #0088ff;
     animation: spinLeft 7s linear infinite;
   }
 
   .ring-3 {
-    width: 180px;
-    height: 180px;
+    width: 170px;
+    height: 170px;
     border: 2px dotted #00f3ff;
     animation: spinRight 15s linear infinite;
   }
 
   .ring-4 {
-    width: 145px;
-    height: 145px;
+    width: 135px;
+    height: 135px;
     border-top: 3px solid #ffaa00;
     border-bottom: 3px solid #ffaa00;
     animation: spinLeft 4s linear infinite;
   }
 
   .core {
-    width: 115px;
-    height: 115px;
+    width: 105px;
+    height: 105px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(0,243,255,0.4) 0%, rgba(0,102,255,0.1) 70%);
     border: 2px solid #00f3ff;
@@ -112,14 +117,13 @@
     justify-content: center;
     align-items: center;
     font-weight: 900;
-    font-size: 17px;
-    letter-spacing: 3px;
+    font-size: 16px;
+    letter-spacing: 2px;
     text-shadow: 0 0 10px #00f3ff;
     transition: all 0.3s ease;
     z-index: 10;
   }
 
-  /* Active Speaking / Listening Pulse */
   .listening .core {
     box-shadow: 0 0 40px #00f3ff, inset 0 0 30px #00f3ff;
     transform: scale(1.05);
@@ -152,51 +156,146 @@
   .terminal {
     width: 100%;
     max-width: 420px;
-    background: rgba(0, 20, 35, 0.75);
+    background: rgba(0, 20, 35, 0.85);
     border: 1px solid rgba(0, 243, 255, 0.4);
     border-radius: 10px;
-    padding: 14px;
+    padding: 12px;
     text-align: center;
     box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+    z-index: 5;
   }
 
   #status-text {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     color: #00f3ff;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   #transcript {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 13px;
+    font-size: 12px;
     color: #a0e9ff;
-    min-height: 20px;
-    margin-bottom: 8px;
+    min-height: 18px;
+    margin-bottom: 6px;
   }
 
   .commands-hint {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
+    font-size: 10px;
     color: rgba(0, 243, 255, 0.75);
     border-top: 1px solid rgba(0, 243, 255, 0.2);
-    padding-top: 8px;
-    line-height: 1.5;
+    padding-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* ==========================================
+     JARVIS HOLOGRAPHIC POP-UP WINDOW
+     ========================================== */
+  #jarvis-popup {
+    display: none;
+    position: fixed;
+    top: 8%;
+    left: 5%;
+    width: 90%;
+    height: 75%;
+    background: rgba(2, 16, 28, 0.96);
+    border: 2px solid #00f3ff;
+    border-radius: 12px;
+    box-shadow: 0 0 35px rgba(0, 243, 255, 0.5), inset 0 0 15px rgba(0, 243, 255, 0.2);
+    z-index: 999;
+    flex-direction: column;
+    overflow: hidden;
+    animation: popOpen 0.3s ease-out;
+  }
+
+  @keyframes popOpen {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 243, 255, 0.15);
+    padding: 8px 14px;
+    border-bottom: 1px solid #00f3ff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+  }
+
+  .close-popup-btn {
+    background: rgba(255, 50, 50, 0.25);
+    border: 1px solid #ff4444;
+    color: #ff6666;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  #popup-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #fff;
+  }
+
+  /* Custom In-App WhatsApp Pop-up Interface */
+  #whatsapp-popup-box {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    padding: 20px;
+    gap: 15px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .wa-input {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 243, 255, 0.1);
+    border: 1px solid #00f3ff;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+  }
+
+  .wa-launch-btn {
+    background: #00f3ff;
+    color: #01060d;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 15px #00f3ff;
   }
 </style>
 </head>
 <body>
 
+  <!-- Top Header -->
   <div style="width: 100%; text-align: center;">
     <div class="hud-header">
-      <span>SYS: ONLINE</span>
+      <span>SYS: HOLO-HUD</span>
       <span id="clock">00:00:00</span>
-      <span>MIC: <span id="mic-state">STANDBY</span></span>
+      <span>MIC: <span id="mic-state">BOOTING</span></span>
     </div>
-    <button class="lang-btn" id="lang-toggle" onclick="toggleLanguage()">ભાષા: ગુજરાતી (GU-IN)</button>
+    <div class="controls-bar">
+      <button class="hud-btn" id="lang-toggle" onclick="toggleLanguage()">ભાષા: ગુજરાતી (GU)</button>
+      <button class="hud-btn" onclick="testJarvisVoice()">🔊 TEST VOICE</button>
+    </div>
   </div>
 
-  <div class="reactor-container" id="reactor" onclick="initJarvis()">
+  <!-- Arc Reactor -->
+  <div class="reactor-container" id="reactor" onclick="manualRestart()">
     <div class="ring ring-1"></div>
     <div class="ring ring-2"></div>
     <div class="ring ring-3"></div>
@@ -204,11 +303,29 @@
     <div class="core">JARVIS</div>
   </div>
 
+  <!-- Holographic Pop-up Window -->
+  <div id="jarvis-popup">
+    <div class="popup-header">
+      <span id="popup-title">JARVIS MODULE // ACTIVE</span>
+      <button class="close-popup-btn" onclick="closePopup()">✕ CLOSE</button>
+    </div>
+    <iframe id="popup-frame" src=""></iframe>
+    
+    <!-- Special WhatsApp Interface inside Pop-up -->
+    <div id="whatsapp-popup-box">
+      <div style="color: #00ff88; font-size: 16px;">WHATSAPP TRANSMISSION MODULE</div>
+      <input type="text" id="wa-msg-input" class="wa-input" placeholder="તમારો મેસેજ અહીં ટાઈપ થઈ રહ્યો છે...">
+      <button class="wa-launch-btn" onclick="launchWhatsAppNow()">SEND IN WHATSAPP ➤</button>
+      <div style="font-size: 11px; color: rgba(0,243,255,0.6);">બોલો: "વિન્ડો બંધ કર" અથવા "Close window"</div>
+    </div>
+  </div>
+
+  <!-- Bottom Terminal -->
   <div class="terminal">
-    <div id="status-text">સિસ્ટમ ચાલુ કરવા JARVIS પર ટચ કરો</div>
-    <div id="transcript">Awaiting initialization...</div>
+    <div id="status-text">સિસ્ટમ ઓટોમેટિક ચાલુ થઈ રહી છે...</div>
+    <div id="transcript">Awaiting voice command...</div>
     <div class="commands-hint">
-      બોલો: "વોટ્સએપ મેસેજ [તમારો મેસેજ]" • "ઈમેલ ચેક કરો" • "નવો ઈમેલ લખો" • "સમય શું થયો" • "તારીખ" • "યુટ્યુબ ખોલો" • "સર્ચ કરો [કંઈપણ]"
+      બોલો: "Open WhatsApp" • "Open YouTube" • "Open Google" • "વિન્ડો બંધ કર" • "વસંતને કોલ કર"
     </div>
   </div>
 
@@ -219,26 +336,44 @@
   const reactor = document.getElementById('reactor');
   const langToggleBtn = document.getElementById('lang-toggle');
 
-  let currentLang = 'gu-IN'; // Default Gujarati listening
-  let voices = [];
+  // Pop-up Elements
+  const popupWindow = document.getElementById('jarvis-popup');
+  const popupTitle = document.getElementById('popup-title');
+  const popupFrame = document.getElementById('popup-frame');
+  const waPopupBox = document.getElementById('whatsapp-popup-box');
+  const waMsgInput = document.getElementById('wa-msg-input');
 
-  // Load system voices for Movie Jarvis British Male effect
+  // Contacts List
+  const contacts = {
+    "વસંત": "9876543210",
+    "vasant": "9876543210",
+    "પપ્પા": "9876543211",
+    "papa": "9876543211",
+    "મમ્મી": "9876543212",
+    "mummy": "9876543212"
+  };
+
+  let currentLang = 'gu-IN';
+  let voices = [];
+  let isActive = true;
+
+  // Force Load Voices Properly
   function loadVoices() {
     voices = window.speechSynthesis.getVoices();
   }
-  window.speechSynthesis.onvoiceschanged = loadVoices;
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
   loadVoices();
 
-  // Live Digital Clock
+  // Live Clock
   setInterval(() => {
-    const now = new Date();
-    document.getElementById('clock').innerText = now.toLocaleTimeString();
+    document.getElementById('clock').innerText = new Date().toLocaleTimeString();
   }, 1000);
 
-  // Speech Recognition Setup
+  // Speech Recognition
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition;
-  let isActive = false;
 
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
@@ -250,7 +385,7 @@
       micState.innerText = "LISTENING";
       micState.style.color = "#00ff88";
       reactor.classList.add('listening');
-      statusText.innerText = currentLang === 'gu-IN' ? "સાંભળી રહ્યો છું... ગુજરાતીમાં બોલો સર" : "Listening... Speak in English sir";
+      statusText.innerText = currentLang === 'gu-IN' ? "સાંભળી રહ્યો છું... બોલો સર" : "Listening... Speak sir";
     };
 
     recognition.onresult = (event) => {
@@ -260,8 +395,13 @@
     };
 
     recognition.onerror = (event) => {
-      statusText.innerText = "અવાજ સ્પષ્ટ ન સંભળાયો. ફરી ટચ કરો.";
-      resetState();
+      if (event.error === 'not-allowed') {
+        statusText.innerText = "માઈક પરમિશન આપો અથવા એકવાર ટચ કરો";
+        micState.innerText = "BLOCKED";
+        micState.style.color = "#ffaa00";
+      } else {
+        resetState();
+      }
     };
 
     recognition.onend = () => {
@@ -269,28 +409,42 @@
       if (isActive) {
         setTimeout(() => {
           try { recognition.start(); } catch(e) {}
-        }, 800);
-      } else {
-        resetState();
+        }, 500);
       }
     };
-  } else {
-    statusText.innerText = "તમારું બ્રાઉઝર વોઈસ સપોર્ટ કરતું નથી.";
+  }
+
+  window.addEventListener('load', () => {
+    loadVoices();
+    setTimeout(() => {
+      try {
+        recognition.start();
+        speak("At your service, sir. Holographic interface online.", "en");
+      } catch (e) {
+        statusText.innerText = "ઓટો-મોડ શરૂ કરવા સ્ક્રીન પર એકવાર ટચ કરો";
+      }
+    }, 800);
+  });
+
+  document.body.addEventListener('click', () => {
+    loadVoices();
+    if (micState.innerText === "BOOTING" || micState.innerText === "BLOCKED" || micState.innerText === "STANDBY") {
+      isActive = true;
+      try { recognition.start(); } catch(e) {}
+    }
+  }, { once: true });
+
+  function manualRestart() {
+    isActive = true;
+    try { recognition.start(); } catch(e) {}
   }
 
   function toggleLanguage() {
-    if (currentLang === 'gu-IN') {
-      currentLang = 'en-IN';
-      langToggleBtn.innerText = "ભાષા: ENGLISH (EN-IN)";
-    } else {
-      currentLang = 'gu-IN';
-      langToggleBtn.innerText = "ભાષા: ગુજરાતી (GU-IN)";
-    }
+    currentLang = (currentLang === 'gu-IN') ? 'en-IN' : 'gu-IN';
+    langToggleBtn.innerText = (currentLang === 'gu-IN') ? "ભાષા: ગુજરાતી (GU)" : "ભાષા: ENGLISH (EN)";
     if (recognition) {
       recognition.lang = currentLang;
-      if (isActive) {
-        recognition.stop();
-      }
+      recognition.stop();
     }
   }
 
@@ -300,135 +454,166 @@
     reactor.classList.remove('listening');
   }
 
-  function initJarvis() {
+  // Test Movie Voice Button
+  function testJarvisVoice() {
     loadVoices();
-    if (!isActive) {
-      isActive = true;
-      speak("At your service, sir. All systems are online and ready.", "en");
-      try { recognition.start(); } catch(e) {}
-    } else {
-      isActive = false;
-      recognition.stop();
-      statusText.innerText = "સિસ્ટમ સ્ટેન્ડબાય મોડમાં છે";
-      resetState();
-    }
+    speak("Allow me to introduce myself. I am Jarvis, a virtual artificial intelligence, and I am here to assist you with a variety of tasks, sir.", "en");
   }
 
-  // Movie Jarvis Voice Engine (Deep British Male + Gujarati support)
+  // ==========================================
+  // IRON MAN MOVIE JARVIS VOICE ENGINE
+  // ==========================================
   function speak(text, mode = "en") {
     window.speechSynthesis.cancel();
+    if (voices.length === 0) loadVoices();
+    
     const utterance = new SpeechSynthesisUtterance(text);
 
     if (mode === "gu") {
-      // Speak in Gujarati
       const guVoice = voices.find(v => v.lang.includes('gu')) || voices.find(v => v.lang.includes('hi'));
       if (guVoice) utterance.voice = guVoice;
       utterance.lang = 'gu-IN';
-      utterance.pitch = 0.85; // Deep male tone
+      utterance.pitch = 0.80;
       utterance.rate = 0.95;
     } else {
-      // Iron Man Movie JARVIS British Male Voice
-      const britishMale = voices.find(v => 
-        (v.lang.includes('en-GB') || v.name.includes('UK') || v.name.includes('British')) && 
-        (v.name.includes('Male') || v.name.includes('Daniel') || v.name.includes('Arthur') || v.name.includes('Google UK English Male'))
-      ) || voices.find(v => v.lang.includes('en-GB')) || voices.find(v => v.name.includes('Male'));
+      // Strictly find British / Male voice for authentic movie JARVIS sound
+      let jarvisVoice = voices.find(v => v.name.includes('Google UK English Male')) ||
+                        voices.find(v => v.name.includes('Daniel')) ||
+                        voices.find(v => v.name.includes('Arthur')) ||
+                        voices.find(v => v.lang === 'en-GB' && !v.name.toLowerCase().includes('female')) ||
+                        voices.find(v => v.name.toLowerCase().includes('male'));
 
-      if (britishMale) {
-        utterance.voice = britishMale;
+      if (jarvisVoice) {
+        utterance.voice = jarvisVoice;
       }
       utterance.lang = 'en-GB';
-      utterance.pitch = 0.78; // Deep cinematic AI pitch
-      utterance.rate = 0.96;  // Calm, composed British pace
+      utterance.pitch = 0.72; // Deep, rich cinematic baritone
+      utterance.rate = 0.94;  // Calm, intelligent British cadence
     }
 
-    utterance.onstart = () => {
-      reactor.classList.add('speaking');
-    };
-    utterance.onend = () => {
-      reactor.classList.remove('speaking');
-    };
+    utterance.onstart = () => { reactor.classList.add('speaking'); };
+    utterance.onend = () => { reactor.classList.remove('speaking'); };
 
     window.speechSynthesis.speak(utterance);
   }
 
+  // ==========================================
+  // POP-UP WINDOW OPEN & CLOSE FUNCTIONS
+  // ==========================================
+  function openWebPopup(title, url) {
+    popupTitle.innerText = "JARVIS HUD // " + title.toUpperCase();
+    waPopupBox.style.display = "none";
+    popupFrame.style.display = "block";
+    popupFrame.src = url;
+    popupWindow.style.display = "flex";
+  }
+
+  function openWhatsAppPopup(prefillMsg = "") {
+    popupTitle.innerText = "JARVIS HUD // WHATSAPP";
+    popupFrame.style.display = "none";
+    waPopupBox.style.display = "flex";
+    waMsgInput.value = prefillMsg;
+    popupWindow.style.display = "flex";
+  }
+
+  function launchWhatsAppNow() {
+    const text = waMsgInput.value.trim();
+    window.open(`https://wa.me{encodeURIComponent(text)}`, '_blank');
+  }
+
+  function closePopup() {
+    popupWindow.style.display = "none";
+    popupFrame.src = "";
+    statusText.innerText = "પોપ-અપ વિન્ડો બંધ કરી દેવામાં આવી છે સર";
+  }
+
+  // ==========================================
+  // COMMAND PROCESSOR
+  // ==========================================
   function processCommand(cmd) {
-    // 1. WhatsApp Message (Gujarati + English)
+    // 0. CLOSE POP-UP WINDOW
+    if (cmd.includes('close') || cmd.includes('બંધ') || cmd.includes('હટાવ') || cmd.includes('exit')) {
+      closePopup();
+      speak("Closing the window, sir.", "en");
+      return;
+    }
+
+    // 1. OPEN WHATSAPP IN POP-UP WINDOW
     if (cmd.includes('whatsapp') || cmd.includes('વોટ્સએપ') || cmd.includes('મેસેજ') || cmd.includes('message')) {
-      let msg = cmd.replace('વોટ્સએપ મેસેજ મોકલો', '')
+      let msg = cmd.replace('open whatsapp', '')
+                   .replace('વોટ્સએપ ખોલો', '')
                    .replace('વોટ્સએપ મેસેજ', '')
                    .replace('વોટ્સએપ', '')
-                   .replace('મેસેજ મોકલો', '')
-                   .replace('મેસેજ', '')
-                   .replace('send whatsapp message', '')
-                   .replace('send whatsapp', '')
                    .replace('whatsapp', '')
                    .replace('send message', '')
                    .trim();
       
-      if (msg.length > 0) {
-        speak("તમારો વોટ્સએપ મેસેજ ટાઈપ કરી રહ્યો છું સર.", "gu");
-        statusText.innerText = `WhatsApp ટાઈપ: "${msg}"`;
-        setTimeout(() => {
-          window.open(`https://wa.me{encodeURIComponent(msg)}`, '_blank');
-        }, 1500);
+      openWhatsAppPopup(msg);
+      speak("Opening WhatsApp module on your screen, sir.", "en");
+      statusText.innerText = "WhatsApp પોપ-અપ વિન્ડો ખુલી ગઈ છે";
+    }
+    // 2. OPEN YOUTUBE IN POP-UP WINDOW
+    else if (cmd.includes('યુટ્યુબ') || cmd.includes('youtube')) {
+      openWebPopup("YOUTUBE", "https://youtube.com");
+      speak("Opening YouTube in the holographic window, sir.", "en");
+      statusText.innerText = "YouTube પોપ-અપ વિન્ડો ચાલુ છે";
+    }
+    // 3. OPEN GOOGLE / SEARCH IN POP-UP WINDOW
+    else if (cmd.includes('ગુગલ') || cmd.includes('google') || cmd.includes('સર્ચ') || cmd.includes('search')) {
+      let query = cmd.replace('open google', '').replace('ગુગલ ખોલો', '').replace('સર્ચ કરો', '').replace('સર્ચ', '').replace('search', '').trim();
+      if (query && query !== 'google' && query !== 'ગુગલ') {
+        openWebPopup("SEARCH: " + query, `https://bing.com{encodeURIComponent(query)}`);
+        speak("Displaying search results for " + query + ", sir.", "en");
       } else {
-        speak("Opening WhatsApp now, sir.", "en");
-        window.open('https://wa.me', '_blank');
+        openWebPopup("WEB SEARCH", "https://bing.com");
+        speak("Opening search interface, sir.", "en");
       }
     }
-    // 2. Check Email (Gujarati + English)
-    else if (cmd.includes('email') || cmd.includes('ઈમેલ') || cmd.includes('ઇમેઇલ') || cmd.includes('gmail') || cmd.includes('જીમેલ')) {
-      if (cmd.includes('લખો') || cmd.includes('compose') || cmd.includes('write') || cmd.includes('નવો')) {
-        let bodyText = cmd.replace('નવો ઈમેલ લખો', '').replace('ઈમેલ લખો', '').replace('compose email', '').replace('write email', '').trim();
-        speak("તમારો નવો ઈમેલ તૈયાર કરી રહ્યો છું સર.", "gu");
-        statusText.innerText = "નવો ઈમેલ ખુલી રહ્યો છે...";
-        setTimeout(() => {
-          window.open(`mailto:?subject=Message%20from%20Jarvis&body=${encodeURIComponent(bodyText)}`, '_blank');
-        }, 1200);
-      } else {
-        speak("તમારું ઈમેલ ઈનબોક્સ ખોલી રહ્યો છું સર.", "gu");
-        statusText.innerText = "Gmail ઈનબોક્સ ખોલી રહ્યો છું...";
-        setTimeout(() => {
-          window.open('https://google.com', '_blank');
-        }, 1200);
+    // 4. PHONE CALL
+    else if (cmd.includes('કોલ') || cmd.includes('ફોન') || cmd.includes('call')) {
+      let called = false;
+      for (let name in contacts) {
+        if (cmd.includes(name)) {
+          speak("Calling " + name + " now, sir.", "en");
+          statusText.innerText = `કોલ કરી રહ્યો છું: ${name}`;
+          setTimeout(() => { window.location.href = `tel:${contacts[name]}`; }, 1200);
+          called = true;
+          break;
+        }
+      }
+      if (!called) {
+        let digits = cmd.replace(/\D/g, '');
+        if (digits.length >= 10) {
+          speak("Dialing the number now, sir.", "en");
+          setTimeout(() => { window.location.href = `tel:${digits}`; }, 1200);
+        } else {
+          speak("Opening phone dialer, sir.", "en");
+          setTimeout(() => { window.location.href = `tel:`; }, 1200);
+        }
       }
     }
-    // 3. Greetings (Gujarati + English)
-    else if (cmd.includes('કેમ છો') || cmd.includes('કેમ છે') || cmd.includes('હેલો') || cmd.includes('hello') || cmd.includes('jarvis') || cmd.includes('જાર્વિસ')) {
-      speak("હું એકદમ મજામાં છું સર. બોલો, હું તમારી શું મદદ કરી શકું?", "gu");
+    // 5. CHECK EMAIL
+    else if (cmd.includes('email') || cmd.includes('ઈમેલ') || cmd.includes('gmail')) {
+      speak("Launching Gmail application, sir.", "en");
+      setTimeout(() => { window.open('https://google.com', '_blank'); }, 1000);
     }
-    // 4. Time (Gujarati + English)
-    else if (cmd.includes('સમય') || cmd.includes('ટાઈમ') || cmd.includes('કેટલા વાગ્યા') || cmd.includes('time')) {
+    // 6. TIME & DATE
+    else if (cmd.includes('સમય') || cmd.includes('ટાઈમ') || cmd.includes('time')) {
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      speak("અત્યારે સમય થયો છે " + time, "gu");
+      speak("The time is " + time + ", sir.", "en");
       statusText.innerText = "સમય: " + time;
     }
-    // 5. Date (Gujarati + English)
-    else if (cmd.includes('તારીખ') || cmd.includes('આજે કયો વાર') || cmd.includes('date')) {
-      const date = new Date().toLocaleDateString('gu-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      speak("આજની તારીખ છે " + date, "gu");
+    else if (cmd.includes('તારીખ') || cmd.includes('date')) {
+      const date = new Date().toDateString();
+      speak("Today is " + date + ", sir.", "en");
       statusText.innerText = "તારીખ: " + date;
     }
-    // 6. Open YouTube (Gujarati + English)
-    else if (cmd.includes('યુટ્યુબ') || cmd.includes('youtube')) {
-      speak("Opening YouTube, sir.", "en");
-      window.open('https://youtube.com', '_blank');
-    }
-    // 7. Open Google (Gujarati + English)
-    else if (cmd.includes('ગુગલ') || cmd.includes('google')) {
-      speak("Opening Google, sir.", "en");
-      window.open('https://google.com', '_blank');
-    }
-    // 8. Search anything (Gujarati + English)
-    else if (cmd.includes('સર્ચ') || cmd.includes('શોધો') || cmd.includes('search')) {
-      const query = cmd.replace('સર્ચ કરો', '').replace('સર્ચ', '').replace('શોધો', '').replace('search', '').trim();
-      if (query) {
-        speak(query + " વિશે ગૂગલ પર શોધી રહ્યો છું સર.", "gu");
-        window.open(`https://google.com{encodeURIComponent(query)}`, '_blank');
-      }
+    // 7. GREETINGS
+    else if (cmd.includes('કેમ છો') || cmd.includes('હેલો') || cmd.includes('hello') || cmd.includes('jarvis') || cmd.includes('જાર્વિસ')) {
+      speak("At your service, sir. All systems are functioning within normal parameters.", "en");
     }
     else {
-      speak("માફ કરશો સર, હું તમારી વાત સમજી શક્યો નહીં. કૃપા કરીને ફરીથી બોલો.", "gu");
+      speak("માફ કરશો સર, હું તમારી વાત સમજી શક્યો નહીં.", "gu");
     }
   }
 </script>
